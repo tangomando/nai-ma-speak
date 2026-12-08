@@ -294,6 +294,9 @@ end
 local function Capture(event, msg, author, _, channel, _, _, _, channelIndex, _, _, lineID, guid)
     if ns.IsSecret(msg) or ns.IsSecret(author) or ns.IsSecret(channel) or ns.IsSecret(lineID)
         or ns.IsSecret(channelIndex) or ns.IsSecret(guid) then
+        -- Counted for /tr /probe: the game hides these from addons (in instances, mostly).
+        local kind = event:sub(10)
+        ns.secretSkipped[kind] = (ns.secretSkipped[kind] or 0) + 1
         return
     end
     if type(msg) ~= "string" then return end
@@ -549,6 +552,19 @@ function ns.Gloss(msg, lineID)
         i = bar + #escape
     end
     return table.concat(out)
+end
+
+-- Chat lines the game gave as secret values, which no addon may read, by kind of line
+-- (RAID_WARNING, INSTANCE_CHAT...), since login.
+ns.secretSkipped = {}
+
+-- The lines skipped as secret, in words, for /tr /probe.
+function ns.SecretReport()
+    local kinds = {}
+    for kind, count in pairs(ns.secretSkipped) do kinds[#kinds + 1] = kind .. " " .. count end
+    table.sort(kinds)
+    if #kinds == 0 then return "Chat lines hidden from addons by the game: none since login." end
+    return "Chat lines hidden from addons by the game (not translated): " .. table.concat(kinds, ", ") .. "."
 end
 
 -- How much of the glossary the game loaded, in words. Glossary.lua is missing until the

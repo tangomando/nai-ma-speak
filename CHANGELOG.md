@@ -97,6 +97,13 @@ HDR output (`HDROutput 1`): a capture of the game comes back brightened, and the
 - A reply to be put into Chinese that comes back with no Chinese and not as typed ("gg" stays "GG") is the model
   talking: it is asked once more, told what went wrong; if it answers again, nothing is copied and the note says so.
 
+### Lines the game hides from addons
+
+- Raid warnings and instance chat were reported as not translated. Both are on the addon's list and in the copied
+  window; inside instances the game gives chat lines to addons as secret values that no addon may read, which fits.
+  The addon now counts the lines it skips as secret, by kind, and `/tr /probe` reports them, so this can be confirmed
+  in the game.
+
 ### Smaller
 
 - The focused-window check goes by the window title, and asks for the program's name only for an untitled window.

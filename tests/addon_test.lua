@@ -333,6 +333,17 @@ Check("/tr /glossary test says what was loaded and shows a sample", {
     tostring(Notes(printed[2]):find("缺坦(need a tank)", 1, true) ~= nil),
 }, { "true", "true" })
 
+-- Lines the game hides from addons (secret values, in instances) are skipped and counted.
+local SECRET = {}
+issecretvalue = function(value) return value == SECRET end
+Check("nothing hidden yet", ns.SecretReport(), "Chat lines hidden from addons by the game: none since login.")
+filters.CHAT_MSG_RAID_WARNING(nil, "CHAT_MSG_RAID_WARNING", SECRET, "Ann", "", "", "", "", 0, 0, "", 0, 777001, "guid-9")
+filters.CHAT_MSG_INSTANCE_CHAT(nil, "CHAT_MSG_INSTANCE_CHAT", SECRET, "Ann", "", "", "", "", 0, 0, "", 0, 777002, "guid-9")
+filters.CHAT_MSG_INSTANCE_CHAT(nil, "CHAT_MSG_INSTANCE_CHAT", SECRET, "Ann", "", "", "", "", 0, 0, "", 0, 777003, "guid-9")
+Check("hidden lines are counted by kind for /tr /probe", ns.SecretReport(),
+    "Chat lines hidden from addons by the game (not translated): INSTANCE_CHAT 2, RAID_WARNING 1.")
+issecretvalue = nil
+
 -- Choosing the copied chat window, as the companion's picker has the player paste.
 local before = ns.db.sourceWindow
 printed = {}
