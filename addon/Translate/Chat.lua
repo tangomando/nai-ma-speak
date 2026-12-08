@@ -19,9 +19,27 @@ local INFO_EVENTS = {
     "CHAT_MSG_BG_SYSTEM_NEUTRAL", "CHAT_MSG_BG_SYSTEM_ALLIANCE", "CHAT_MSG_BG_SYSTEM_HORDE",
 }
 
+-- Of those, the lines the game words itself: system and battleground messages, loot,
+-- creatures. They are in the client's language: on an English client the only Chinese in
+-- them is a player's name, and a translator given "爐燈 claims the Snowfall graveyard!"
+-- talked about the name instead of translating. So they are translated only when mostly
+-- Chinese, as on a Chinese client (see MostlyChinese).
+local GAME_TEXT = {}
+for _, event in ipairs(INFO_EVENTS) do GAME_TEXT[event] = true end
+GAME_TEXT.CHAT_MSG_EMOTE = nil          -- an emote the player typed
+GAME_TEXT.CHAT_MSG_WHISPER_INFORM = nil -- your own whisper
+
 -- CJK Unified Ideographs (U+4E00..U+9FFF) start with UTF-8 lead bytes E4..E9.
 local function HasChinese(text)
     return text:find("[\228-\233][\128-\191][\128-\191]") ~= nil
+end
+
+-- Whether text not said by a player is Chinese, not English with a Chinese name in it:
+-- at least as many Chinese characters as English words.
+local function MostlyChinese(text)
+    local _, chinese = text:gsub("[\228-\233][\128-\191][\128-\191]", "")
+    local _, words = text:gsub("%a+", "")
+    return chinese > 0 and chinese >= words
 end
 
 -- A named color code (|cnNAME:) as an ordinary one, looked up among the
@@ -315,7 +333,8 @@ local function Capture(event, msg, author, _, channel, _, _, _, channelIndex, _,
     elseif around and name then
         prefix = around[1] .. NameMarkup(name, guid, info) .. around[2]
     end
-    SendChat(function() return chinese and "1" or "0", Markup(prefix), Markup(msg), color, name end)
+    local translate = chinese and (not GAME_TEXT[event] or MostlyChinese(Plain(Markup(msg))))
+    SendChat(function() return translate and "1" or "0", Markup(prefix), Markup(msg), color, name end)
     return lineID, chinese
 end
 
@@ -348,7 +367,11 @@ local function Split(text)
         end
     end
     -- Without Chinese in the body, only the speaker's name is Chinese, or nothing is.
-    if HasChinese(Plain(body)) then return prefix, body, speaker end
+    -- A line without a player's link was not said by a player: the game's own message
+    -- (a battleground's, the system's) or another addon's. It is translated only when
+    -- mostly Chinese, not for a Chinese name in English.
+    local said = lineID or MostlyChinese(Plain(body))
+    if said and HasChinese(Plain(body)) then return prefix, body, speaker end
     return nil, markup, speaker
 end
 

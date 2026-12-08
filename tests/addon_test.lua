@@ -195,6 +195,20 @@ Check("the copied window's lines, split where the message starts", Frames(), {
         .. "0 |  | |cffff2020Low health|r and |cnNO_SUCH_COLOR:this|r | ffffff | ",
 })
 
+-- The game's own English with a Chinese player's name in it is shown, not translated:
+-- a translator talked about the name instead.
+local claim = "爐燈 claims the Snowfall graveyard! If left unchallenged, the Alliance will control it!"
+Shown(claim, 1, 0.5, 0)
+Check("a copied battleground message with a Chinese name is shown as it is", Frames(), { "0 |  | " .. claim .. " | ff8000 | " })
+TranslateDB.sourceWindow = ""
+ns.handlers.CHAT_MSG_BG_SYSTEM_NEUTRAL(claim, "")
+ns.handlers.CHAT_MSG_SYSTEM("你獲得了物品：[Hearthstone]", "")
+local events = table.concat(Frames(), "\n")
+Check("and as an event; a mostly Chinese one is translated", {
+    tostring(events:find("0 |  | 爐燈 claims", 1, true) ~= nil), tostring(events:find("1 |  | 你獲得了物品", 1, true) ~= nil),
+}, { "true", "true" })
+TranslateDB.sourceWindow = "Pick"
+
 Shown(string.rep("長", 200))
 local long = Frames()[1]
 Check("a line too long for a frame keeps its color at the end", long:sub(-12), " | ffffff | ")

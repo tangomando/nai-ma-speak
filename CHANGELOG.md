@@ -97,6 +97,15 @@ HDR output (`HDROutput 1`): a capture of the game comes back brightened, and the
 - A reply to be put into Chinese that comes back with no Chinese and not as typed ("gg" stays "GG") is the model
   talking: it is asked once more, told what went wrong; if it answers again, nothing is copied and the note says so.
 
+### The game's own messages are not translated
+
+- A battleground message with a Chinese player's name in it ("爐燈 claims the Snowfall graveyard!") was sent for
+  translation, and the model wrote out its reasoning about the name instead. The game's own messages (system,
+  battleground, loot, creatures; not emotes or your own whispers), and copied lines no player said (no player link),
+  are now translated only when mostly Chinese: at least as many Chinese characters as English words. English with a
+  Chinese name is shown as it is; a Chinese client's system message is still translated.
+- In the same screenshot, instance chat showed no `[T][?]` links: the game did not let the addon read it.
+
 ### Lines the game hides from addons
 
 - Raid warnings and instance chat were reported as not translated. Both are on the addon's list and in the copied
